@@ -2,7 +2,8 @@
  * Step 3 of 3 — finalizes a submission:
  *   1. ticket valid and the fields are exactly the ones checked at start (hash match)
  *   2. the uploaded blob exists in the private store, 1 B – 5 MiB, looks like an SVG; sha256
- *   3. payload built and validated against intake contract v1.0 (+ S-1)
+ *   3. payload built and validated against intake contract v1.1 (+ S-1, S-2; D-69 adds
+ *      `replacesReference` when the customer came from a "request a new file" link)
  *   4. outbox write (RECEIVED + pending, one MULTI)  ← durable from here on (O-1)
  *   5. reply to the customer, then push the signed webhook to the Mac in the background;
  *      if the push fails the Mac's reconciler pulls it from the outbox (D-03).
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
   // ---- contract payload ----
   const ip = clientIp(req);
   const candidate: IntakeWebhook = {
-    schemaVersion: "1.0",
+    schemaVersion: "1.1",
     submissionId,
     submittedAt: new Date().toISOString(),
     customer: fields.customer,
@@ -95,6 +96,7 @@ export async function POST(req: Request) {
       sha256: sha256Hex(bytes),
     },
     source: { page: "/quote-request", turnstile: true, ...(hashIp(ip, cfg.hmacSecret) ? { ipHash: hashIp(ip, cfg.hmacSecret) } : {}) },
+    ...(fields.replacesReference ? { replacesReference: fields.replacesReference } : {}),
   };
   const contract = parseIntakeWebhook(candidate);
   if (!contract.ok) {

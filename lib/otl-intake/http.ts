@@ -1,10 +1,15 @@
 import { createHash, createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { Customer, MAX_UPLOAD_BYTES, Project } from "./contract";
+import { CUSTOMER_REFERENCE_PATTERN, Customer, MAX_UPLOAD_BYTES, Project } from "./contract";
 
 /** What the browser sends for the form itself. Same shapes the Mac validates (02 §A). */
-export const FormFields = z.strictObject({ customer: Customer, project: Project });
+/** D-69 (v1.1): `replacesReference` comes from the "request a new file" link (/quote-request?replaces=…). */
+export const FormFields = z.strictObject({
+  customer: Customer,
+  project: Project,
+  replacesReference: z.string().regex(CUSTOMER_REFERENCE_PATTERN).optional(),
+});
 export type FormFields = z.infer<typeof FormFields>;
 
 export const FileMeta = z.strictObject({

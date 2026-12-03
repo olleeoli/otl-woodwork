@@ -1,13 +1,13 @@
 /**
- * VERBATIM COPY of otl-pipeline src/contracts/intake.ts (intake webhook v1.0, 02 §A).
+ * VERBATIM COPY of otl-pipeline src/contracts/intake.ts (intake webhook v1.1, 02 §A).
  * The Mac validates every payload with the original; keep this file identical.
  * Update it only together with the otl-pipeline version (same PR pair).
  */
 /**
- * Intake webhook contract (Vercel → Mac), v1.0.
+ * Intake webhook contract (Vercel → Mac), v1.1.
  *
- * Mirrors `contracts/intake-webhook-1.0.schema.json`, which is copied verbatim from
- * 02-data-contracts.md §A. The contract test (test/contracts/intake.contract.test.ts)
+ * Mirrors `contracts/intake-webhook-1.1.schema.json` (02-data-contracts.md §A). v1.1 (D-69,
+ * Step 4.4c) adds one optional field, `replacesReference`; v1.0 payloads stay valid. The contract test (test/contracts/intake.contract.test.ts)
  * runs every fixture through BOTH this zod schema and the JSON Schema (ajv) and fails
  * if they disagree, so the two cannot drift apart silently.
  *
@@ -15,7 +15,12 @@
  */
 import { z } from "zod";
 
-export const INTAKE_SCHEMA_VERSION = "1.0" as const;
+/** The version Vercel sends now; the Mac accepts every version listed (D-69). */
+export const INTAKE_SCHEMA_VERSION = "1.1" as const;
+export const INTAKE_SCHEMA_VERSIONS = ["1.0", "1.1"] as const;
+
+/** The customer-facing reference: OTL- + last 8 of the ULID, split 4-4 (Crockford). */
+export const CUSTOMER_REFERENCE_PATTERN = /^OTL-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
 
 /** `sub_` + 26-char Crockford base32 ULID. Idempotency key end to end (D-11). */
 export const SubmissionId = z
@@ -102,13 +107,15 @@ export type Source = z.infer<typeof Source>;
 
 /** Structural shape only: exactly what the JSON Schema in 02-data-contracts §A expresses. */
 export const IntakeWebhookShape = z.strictObject({
-  schemaVersion: z.literal(INTAKE_SCHEMA_VERSION),
+  schemaVersion: z.enum(INTAKE_SCHEMA_VERSIONS),
   submissionId: SubmissionId,
   submittedAt: z.iso.datetime({ offset: true }),
   customer: Customer,
   project: Project,
   file: FileRef,
   source: Source.optional(),
+  /** v1.1 (D-69): the new file replaces this earlier request, from the "request a new file" link. */
+  replacesReference: z.string().regex(CUSTOMER_REFERENCE_PATTERN).optional(),
 });
 
 /** Full contract = shape + semantic rules JSON Schema can't express (02 §A "Semantic rules"). */
@@ -116,6 +123,10 @@ export const IntakeWebhook = IntakeWebhookShape.superRefine((p, ctx) => {
   // S-1: the storage key must belong to this submission
   if (!p.file.key.startsWith(`intake/${p.submissionId}/`)) {
     ctx.addIssue({ code: "custom", path: ["file", "key"], message: "S-1" });
+  }
+  // S-2: replacesReference only exists from v1.1
+  if (p.replacesReference !== undefined && p.schemaVersion === "1.0") {
+    ctx.addIssue({ code: "custom", path: ["replacesReference"], message: "S-2" });
   }
 });
 export type IntakeWebhook = z.infer<typeof IntakeWebhook>;
