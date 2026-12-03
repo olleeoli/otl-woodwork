@@ -3,6 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import IntakeForm from "@/components/IntakeForm";
 import { turnstileSiteKey } from "@/lib/otl-intake/config";
+import { CUSTOMER_REFERENCE_PATTERN } from "@/lib/otl-intake/contract";
 import { site } from "@/site.config";
 
 /**
@@ -14,7 +15,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function QuoteRequestPage() {
+/** D-69: the "request a new file" email links here with ?replaces=OTL-XXXX-XXXX. */
+function replacesFrom(v: string | string[] | undefined): string | undefined {
+  const ref = (Array.isArray(v) ? v[0] : v)?.trim().toUpperCase();
+  return ref && CUSTOMER_REFERENCE_PATTERN.test(ref) ? ref : undefined;
+}
+
+export default async function QuoteRequestPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const replaces = replacesFrom((await searchParams).replaces);
   return (
     <>
       <SiteHeader />
@@ -29,7 +37,7 @@ export default function QuoteRequestPage() {
               </p>
             </div>
             <div className="card">
-              <IntakeForm siteKey={turnstileSiteKey()} contactEmail={site.email} />
+              <IntakeForm siteKey={turnstileSiteKey()} contactEmail={site.email} {...(replaces ? { replaces } : {})} />
             </div>
           </div>
         </section>

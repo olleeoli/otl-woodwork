@@ -64,7 +64,7 @@ async function postJson(url: string, body: unknown) {
   return { status: res.status, data };
 }
 
-export default function IntakeForm({ siteKey, contactEmail }: { siteKey: string; contactEmail: string }) {
+export default function IntakeForm({ siteKey, contactEmail, replaces }: { siteKey: string; contactEmail: string; replaces?: string }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [file, setFile] = useState<File | null>(null);
   // D-51: live size preview
@@ -132,6 +132,7 @@ export default function IntakeForm({ siteKey, contactEmail }: { siteKey: string;
         finish: s("finish"),
         neededBy: opt("neededBy"),
       },
+      ...(replaces ? { replacesReference: replaces } : {}), // D-69
     };
 
     try {
@@ -176,6 +177,7 @@ export default function IntakeForm({ siteKey, contactEmail }: { siteKey: string;
       <div className="alert alert-success" role="status">
         <p>
           <strong>Thanks — we&apos;ve got it.</strong> Your reference is <strong>{status.reference}</strong>.
+          {replaces ? <> We&apos;ll match it to your earlier request {replaces}.</> : null}
         </p>
         <p>We&apos;ll email your quote within 1 business day.</p>
       </div>
@@ -191,6 +193,15 @@ export default function IntakeForm({ siteKey, contactEmail }: { siteKey: string;
         strategy="afterInteractive"
         onReady={renderWidget}
       />
+
+      {replaces ? (
+        <div className="alert" role="note">
+          <p>
+            You&apos;re sending a new file for request <strong>{replaces}</strong>. Use the same email address as before so we can
+            match it to your earlier request.
+          </p>
+        </div>
+      ) : null}
 
       <fieldset disabled={busy} className={styles.fieldset}>
         <legend>Your design</legend>
