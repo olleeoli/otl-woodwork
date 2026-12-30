@@ -1,8 +1,10 @@
 import Link from "next/link";
+import AskWidget from "@/components/AskWidget";
 
 /**
- * Two parts: capsules at the top of the page (logo and Start a Project), and
- * a glass dock fixed to the bottom of the screen that holds the nav.
+ * Three parts: capsules at the top of the page (logo and Start a Project), a
+ * glass dock fixed to the bottom of the screen that holds the nav, and the
+ * "Ask a question" pop-up.
  *
  * Pass "overlay" on a page that opens with a full photo, so the capsules sit
  * on top of it instead of above it.
@@ -39,6 +41,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           Contact
         </Link>
       </nav>
+      <AskWidget />
     </>
   );
 }

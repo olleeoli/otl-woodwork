@@ -31,6 +31,15 @@ interface SiteConfig {
   };
   contact: { heading: string; sub: string };
   shop: { heading: string; sub: string };
+  /** The "Ask a question" pop-up. */
+  ask: {
+    button: string;
+    heading: string;
+    sub: string;
+    placeholder: string;
+    sentHeading: string;
+    sentBody: string;
+  };
   commerce: {
     /**
      * Combined Georgia sales-tax rate as a percentage, e.g. 8.9.
@@ -141,6 +150,15 @@ export const site: SiteConfig = {
     gaTaxRatePercent: 0,
     shippingNote:
       "Free shipping within the US. Most pieces go out within 2-3 business days.",
+  },
+
+  ask: {
+    button: "Ask a question",
+    heading: "Ask me anything",
+    sub: "Not ready for a full quote? Send a quick question and I'll reply by email.",
+    placeholder: "Can you match the stain on my kitchen table?",
+    sentHeading: "Got it, thank you",
+    sentBody: "Your question is on its way to me. I'll reply to your email.",
   },
 
   shop: {
