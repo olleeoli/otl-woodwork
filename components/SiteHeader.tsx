@@ -1,37 +1,44 @@
 import Link from "next/link";
 
 /**
+ * Two parts: capsules at the top of the page (logo and Start a Project), and
+ * a glass dock fixed to the bottom of the screen that holds the nav.
+ *
+ * Pass "overlay" on a page that opens with a full photo, so the capsules sit
+ * on top of it instead of above it.
+ *
  * Nav anchors are written as "/#work" rather than "#work" so they still work
  * from pages other than the homepage — a bare "#work" on /shop just scrolls
  * to nothing.
  *
- * On narrow screens "nav-hide-sm" drops the links that exist elsewhere on the
- * page anyway (the hero links to the gallery, the footer carries the email),
- * leaving Gallery / Shop / Custom so the bar never wraps into the logo.
+ * On narrow screens "nav-hide-sm" drops the links that are reachable by
+ * scrolling the homepage, leaving Gallery / Shop / Custom.
  */
-export default function SiteHeader() {
+export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   return (
-    <header className="site-header">
-      <div className="container">
-        <Link href="/" className="brand">
-          <span className="brand-name">OTL Woodwork</span>
-          <span className="brand-sub">Custom Builds</span>
+    <>
+      <header className={overlay ? "site-top overlay" : "site-top"}>
+        <Link href="/" className="glass brand">
+          OTL Woodwork
         </Link>
-        <nav className="site-nav">
-          <Link href="/#work" className="nav-hide-sm">
-            Work
-          </Link>
-          <Link href="/#gallery">Gallery</Link>
-          <Link href="/shop">Shop</Link>
-          <Link href="/#process" className="nav-hide-sm">
-            Process
-          </Link>
-          <Link href="/custom">Custom</Link>
-          <Link href="/#contact" className="nav-hide-sm">
-            Contact
-          </Link>
-        </nav>
-      </div>
-    </header>
+        <Link href="/custom" className="btn btn-solid">
+          Start a Project
+        </Link>
+      </header>
+      <nav className="glass site-dock" aria-label="Main">
+        <Link href="/#work" className="nav-hide-sm">
+          Work
+        </Link>
+        <Link href="/#gallery">Gallery</Link>
+        <Link href="/shop">Shop</Link>
+        <Link href="/#process" className="nav-hide-sm">
+          Process
+        </Link>
+        <Link href="/custom">Custom</Link>
+        <Link href="/#contact" className="nav-hide-sm">
+          Contact
+        </Link>
+      </nav>
+    </>
   );
 }

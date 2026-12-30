@@ -42,8 +42,9 @@ export default function CustomOrderPage() {
             <div className="process-grid">
               {site.custom.steps.map((step, i) => (
                 <div key={step.title} className="process-step">
-                  <div className="step-num">{i + 1}</div>
-                  <h3>{step.title}</h3>
+                  <h3>
+                    {i + 1}. {step.title}
+                  </h3>
                   <p>{step.body}</p>
                 </div>
               ))}
@@ -52,7 +53,7 @@ export default function CustomOrderPage() {
         </section>
 
         {/* ---------- The form ---------- */}
-        <section className="section section-alt" aria-labelledby="form-heading">
+        <section className="section" aria-labelledby="form-heading">
           <div className="container">
             <div className="section-head">
               <h2 id="form-heading">Project details</h2>
