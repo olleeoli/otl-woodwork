@@ -32,9 +32,9 @@ export default function GalleryGrid({ items }: { items: GalleryItem[] }) {
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // The sticky header uses backdrop-filter, which creates a backdrop root
-    // that renders through the lightbox scrim in Chromium. This class turns
-    // the blur off for as long as the lightbox is open.
+    // Glass elements use backdrop-filter, which renders through the lightbox
+    // scrim in Chromium. This class turns every blur off, and hides the dock,
+    // for as long as the lightbox is open.
     document.body.classList.add("lb-open");
     return () => {
       document.removeEventListener("keydown", onKey);
@@ -63,6 +63,7 @@ export default function GalleryGrid({ items }: { items: GalleryItem[] }) {
               type="button"
               className={cat === active ? "chip active" : "chip"}
               onClick={() => setActive(cat)}
+              aria-pressed={cat === active}
             >
               {cat}
             </button>
@@ -71,7 +72,7 @@ export default function GalleryGrid({ items }: { items: GalleryItem[] }) {
       )}
 
       <div className="gallery-grid">
-        {filtered.map((item, i) => (
+        {filtered.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -86,12 +87,10 @@ export default function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 style={{ objectFit: "cover" }}
-                priority={i < 3}
               />
             </div>
-            <div className="gallery-caption">
+            <div className="glass gallery-caption">
               <span className="title">{item.title}</span>
-              <span className="cat">{item.category}</span>
             </div>
           </button>
         ))}

@@ -11,13 +11,18 @@ interface SiteConfig {
   instagram: string;
   location: string;
   hero: {
-    eyebrow: string;
+    image: string;
+    imageAlt: string;
     heading: string;
     subheading: string;
     primaryCta: string;
-    secondaryCta: string;
   };
-  work: { heading: string; sub: string; items: { title: string; body: string }[] };
+  work: {
+    heading: string;
+    sub: string;
+    /** image is a file in /public. Replace the file to change the photo. */
+    items: { title: string; body: string; image: string; imageAlt: string }[];
+  };
   gallery: { heading: string; sub: string };
   process: {
     heading: string;
@@ -62,33 +67,43 @@ export const site: SiteConfig = {
   location: "", // e.g. "Serving the Hudson Valley, NY"
 
   hero: {
-    eyebrow: "Handcrafted in the shop",
+    image: "/images/hero.jpg",
+    imageAlt:
+      "A 40 inch striped lazy Susan served with crackers, grapes, almonds and honey",
     heading: "Custom woodwork, built to last.",
     subheading:
       "Cutting boards, furniture, signs, and home decor — designed with you and built one piece at a time. Browse the work below, then tell me what you have in mind.",
     primaryCta: "See the Gallery",
-    secondaryCta: "Start a Project",
   },
 
   work: {
     heading: "What I build",
     sub: "Every piece is made to order. If you don't see it here, ask — most projects start as a conversation.",
+    // The first item is the tall card, the second is the wide one.
     items: [
-      {
-        title: "Cutting & Charcuterie Boards",
-        body: "End-grain and edge-grain boards in walnut, maple, and cherry. Food-safe finish, built to survive daily use.",
-      },
       {
         title: "Furniture",
         body: "Tables, benches, shelving, and built-ins sized to your space and finished to match what you already own.",
+        image: "/images/work-furniture.jpg",
+        imageAlt: "Farmhouse kitchen table with a matching bench",
+      },
+      {
+        title: "Cutting & Charcuterie Boards",
+        body: "End-grain and edge-grain boards in walnut, maple, and cherry. Food-safe finish, built to survive daily use.",
+        image: "/images/work-boards.jpg",
+        imageAlt: "Walnut pumpkin-shaped cutting board",
       },
       {
         title: "Signs & Engraving",
         body: "CNC-carved signs and lettering for homes, businesses, weddings, and gifts.",
+        image: "/images/work-signs.jpg",
+        imageAlt: "Pair of engraved catch-all trays",
       },
       {
         title: "Home Decor & Gifts",
         body: "Smaller custom pieces — trays, coasters, keepsakes, and one-off commissions.",
+        image: "/images/work-decor.jpg",
+        imageAlt: "Framed elephant wall art",
       },
     ],
   },

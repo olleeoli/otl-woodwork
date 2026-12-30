@@ -14,13 +14,23 @@
   background: var(--surface);
 }
 
+/* min-width: fieldsets refuse to shrink below their content without it, which
+   pushed the inputs past the card on phones */
 .fieldset {
+  min-width: 0;
   border: 0;
   margin: 0 0 0.5rem;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
+}
+
+.fieldset input:not([type="checkbox"]):not([type="radio"]),
+.fieldset select,
+.fieldset textarea {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .fieldset legend {

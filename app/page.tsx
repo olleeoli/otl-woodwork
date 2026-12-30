@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { listGalleryItems } from "@/lib/gallery";
@@ -55,25 +56,31 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay />
 
       <main>
         {/* ---------- Hero ---------- */}
-        <section className="hero">
-          <div className="container">
-            <p className="eyebrow">{site.hero.eyebrow}</p>
-            <h1>{site.hero.heading}</h1>
-            <p>{site.hero.subheading}</p>
-            <div className="hero-actions">
-              <a href="#gallery" className="btn btn-primary">
-                {site.hero.primaryCta}
-              </a>
-              <Link href="/custom" className="btn btn-ghost">
-                {site.hero.secondaryCta}
-              </Link>
+        <div className="panel-wrap">
+          <section className="panel home-hero">
+            <Image
+              src={site.hero.image}
+              alt={site.hero.imageAlt}
+              fill
+              sizes="100vw"
+              style={{ objectFit: "cover", objectPosition: "78% 30%" }}
+              preload
+            />
+            <div className="glass home-hero-panel">
+              <h1>{site.hero.heading}</h1>
+              <div className="home-hero-copy">
+                <p>{site.hero.subheading}</p>
+                <a href="#gallery" className="btn btn-solid">
+                  {site.hero.primaryCta}
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         {/* ---------- What I build ---------- */}
         <section id="work" className="section">
@@ -83,13 +90,19 @@ export default async function HomePage() {
               <p>{site.work.sub}</p>
             </div>
             <div className="make-grid">
-              {site.work.items.map((item, i) => (
+              {site.work.items.map((item) => (
                 <article key={item.title} className="make-card">
-                  <span className="make-num">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
+                  <Image
+                    src={item.image}
+                    alt={item.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 60vw"
+                    style={{ objectFit: "cover" }}
+                  />
+                  <div className="glass make-label">
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -97,7 +110,7 @@ export default async function HomePage() {
         </section>
 
         {/* ---------- Gallery ---------- */}
-        <section id="gallery" className="section section-alt">
+        <section id="gallery" className="section">
           <div className="container">
             <div className="section-head">
               <h2>{site.gallery.heading}</h2>
@@ -109,58 +122,66 @@ export default async function HomePage() {
 
         {/* ---------- Process ---------- */}
         <section id="process" className="section">
-          <div className="container">
-            <div className="section-head">
-              <h2>{site.process.heading}</h2>
-              <p>{site.process.sub}</p>
-            </div>
-            <div className="process-grid">
-              {site.process.steps.map((step, i) => (
-                <div key={step.title} className="process-step">
-                  <div className="step-num">{i + 1}</div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </div>
-              ))}
+          <div className="panel-wrap">
+            <div className="panel process-panel">
+              <Image
+                src="/images/walnut-grain.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                style={{ objectFit: "cover" }}
+              />
+              <div className="section-head">
+                <h2>{site.process.heading}</h2>
+                <p>{site.process.sub}</p>
+              </div>
+              <div className="process-grid">
+                {site.process.steps.map((step, i) => (
+                  <div key={step.title} className="glass process-step">
+                    <h3>
+                      {i + 1}. {step.title}
+                    </h3>
+                    <p>{step.body}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* ---------- Contact ---------- */}
-        <section id="contact" className="section section-alt">
-          <div className="container">
-            <div className="section-head">
+        <section id="contact" className="section">
+          <div className="container contact-row">
+            <div>
               <h2>{site.contact.heading}</h2>
-              <p>{site.contact.sub}</p>
+              <p className="lede">{site.contact.sub}</p>
             </div>
-            <div className="contact-card">
+            <div className="contact-actions">
+              <Link href="/custom" className="btn btn-solid">
+                Start a Project
+              </Link>
               <a href={`mailto:${site.email}`} className="email">
                 {site.email}
               </a>
-              <p className="contact-meta">
-                {site.phone && (
-                  <>
-                    <a href={`tel:${site.phone.replace(/[^0-9+]/g, "")}`}>
-                      {site.phone}
-                    </a>
-                    <br />
-                  </>
-                )}
-                {site.instagram && (
-                  <>
-                    {site.instagram}
-                    <br />
-                  </>
-                )}
-                {site.location}
-              </p>
-              <Link
-                href="/custom"
-                className="btn btn-solid"
-                style={{ marginTop: "1.5rem" }}
-              >
-                Start a Project
-              </Link>
+              {(site.phone || site.instagram || site.location) && (
+                <p className="contact-meta">
+                  {site.phone && (
+                    <>
+                      <a href={`tel:${site.phone.replace(/[^0-9+]/g, "")}`}>
+                        {site.phone}
+                      </a>
+                      <br />
+                    </>
+                  )}
+                  {site.instagram && (
+                    <>
+                      {site.instagram}
+                      <br />
+                    </>
+                  )}
+                  {site.location}
+                </p>
+              )}
             </div>
           </div>
         </section>
