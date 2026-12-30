@@ -92,3 +92,30 @@ export async function sendCustomerConfirmation(order: Order): Promise<void> {
     console.error("[email] customer confirmation failed", err);
   }
 }
+
+/** Backup for the "Ask a question" widget when Slack isn't set up or is down. */
+export async function sendQuestionEmail(q: {
+  name: string;
+  email: string;
+  message: string;
+  path: string;
+}): Promise<boolean> {
+  const resend = client();
+  if (!resend) return false;
+
+  try {
+    // Resend reports failures in the result rather than throwing
+    const { error } = await resend.emails.send({
+      from: FROM,
+      to: site.email,
+      replyTo: q.email,
+      subject: "New question from the website",
+      text: [q.message, "", `Name: ${q.name}`, `Email: ${q.email}`, `Page: https://otlwood.com${q.path}`].join("\n"),
+    });
+    if (error) console.error("[email] question email failed", error.name);
+    return !error;
+  } catch (err) {
+    console.error("[email] question email failed", err instanceof Error ? err.name : "error");
+    return false;
+  }
+}
