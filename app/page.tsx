@@ -29,10 +29,11 @@ const OG_IMAGE = "/og-image.png";
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: "https://otlwood.com",
+    url: "/",
     siteName: "OTL Woodwork",
     type: "website",
     images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "OTL Woodwork" }],

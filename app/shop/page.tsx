@@ -13,6 +13,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Shop — OTL Woodwork",
+  alternates: { canonical: "/shop" },
   description:
     "Finished pieces ready to ship — cutting boards, serving pieces, signs, and home decor, built one at a time in the shop.",
 };

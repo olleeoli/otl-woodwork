@@ -6,6 +6,7 @@ import { site } from "@/site.config";
 
 export const metadata: Metadata = {
   title: "Start a Custom Project — OTL Woodwork",
+  alternates: { canonical: "/custom" },
   description:
     "Tell me about your custom woodworking project. Send dimensions, wood species, and finish preferences and I'll follow up with a quote.",
 };

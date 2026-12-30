@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
 
   return {
     title: `${product.title} — OTL Woodwork`,
+    alternates: { canonical: `/shop/${product.slug}` },
     description:
       product.description ||
       `${product.title} — handmade ${product.category.toLowerCase()} from OTL Woodwork.`,
